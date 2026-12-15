@@ -95,31 +95,56 @@
       right: max(1.25rem, 50% - 31rem);
       padding: 0;
       border: none;
-      border-radius: 50%;
+      border-radius: 999px;
       cursor: pointer;
       background: transparent;
+      width: 51px;
+      height: 44px;
     }
 
-    .theme-toggle .sun,
-    [data-theme="dark"] .theme-toggle .moon { display: none; }
-    [data-theme="dark"] .theme-toggle .sun { display: block; }
+    .theme-track {
+      display: flex;
+      align-items: center;
+      height: 31px;
+      padding: 0 2px;
+      border-radius: 999px;
+      background: #9098a5;
+    }
 
-    .theme-toggle:not([hidden]), .contact a {
+    .theme-thumb {
+      width: 27px;
+      height: 27px;
+      padding: 6px;
+      border-radius: 50%;
+      background: white;
+      color: #556275;
+      box-shadow: 0 1px 3px #0003, 0 2px 5px #0002;
+    }
+
+    .theme-toggle[aria-checked="true"] .theme-track { background: #30d158; }
+    .theme-toggle[aria-checked="true"] .theme-thumb {
+      transform: translateX(20px);
+      color: #0d1726;
+    }
+
+    @media (forced-colors: active) {
+      .theme-track { outline: 1px solid ButtonText; }
+      .theme-thumb { outline: 1px solid ButtonText; }
+    }
+
+    .contact a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 3rem;
       height: 3rem;
       color: var(--accent);
-    }
-
-    .contact a {
       border: 1px solid var(--accent);
       border-radius: .35rem;
     }
 
     @media (hover: hover) {
-      .theme-toggle:hover, .contact a:hover { color: var(--paper); background: var(--accent); }
+      .contact a:hover { color: var(--paper); background: var(--accent); }
     }
 
     .theme-toggle:focus-visible, .contact a:focus-visible {
@@ -133,19 +158,19 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
+      .theme-track { transition: background-color .2s ease; }
+      .theme-thumb { transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
       main, .theme-toggle { animation: fade-in .45s ease-out; }
     }
   </style>
 </head>
 <body>
-  <button class="theme-toggle" type="button" hidden>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path class="moon" d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
-      <g class="sun">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
-      </g>
-    </svg>
+  <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" hidden>
+    <span class="theme-track" aria-hidden="true">
+      <svg class="theme-thumb" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
+      </svg>
+    </span>
   </button>
   <main>
     <h1>Hi, I’m David.</h1>
@@ -176,7 +201,7 @@
     function updateButton() {
       const dark = document.documentElement.dataset.theme === 'dark';
       toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      toggle.setAttribute('aria-label', toggle.title);
+      toggle.setAttribute('aria-checked', String(dark));
     }
 
     updateButton();
