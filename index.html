@@ -121,6 +121,9 @@
       box-shadow: 0 1px 3px #0003, 0 2px 5px #0002;
     }
 
+    .theme-toggle[aria-checked="false"] .moon,
+    .theme-toggle[aria-checked="true"] .sun { display: none; }
+
     .theme-toggle[aria-checked="true"] .theme-track { background: #30d158; }
     .theme-toggle[aria-checked="true"] .theme-thumb {
       transform: translateX(20px);
@@ -168,7 +171,11 @@
   <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" hidden>
     <span class="theme-track" aria-hidden="true">
       <svg class="theme-thumb" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
+        <g class="sun">
+          <circle cx="12" cy="12" r="5"/>
+          <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+        </g>
+        <path class="moon" d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
       </svg>
     </span>
   </button>
