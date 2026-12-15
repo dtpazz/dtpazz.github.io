@@ -67,6 +67,13 @@
       text-transform: uppercase;
     }
 
+    .location time {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .location time:not(:empty)::before { content: "· "; }
+
     h1 {
       margin: 0;
       font: 400 clamp(3.25rem, 9.5vw, 7.25rem)/1 Georgia, serif;
@@ -122,7 +129,7 @@
     }
 
     .theme-toggle[aria-checked="false"] .moon,
-    .theme-toggle[aria-checked="true"] .sun { display: none; }
+    .theme-toggle[aria-checked="true"] .sun { opacity: 0; }
 
     .theme-toggle[aria-checked="true"] .theme-track { background: #30d158; }
     .theme-toggle[aria-checked="true"] .theme-thumb {
@@ -146,6 +153,12 @@
       border-radius: .35rem;
     }
 
+    .email { --motion: translateY(2px); }
+    .linkedin { --motion: translateY(-3px); }
+    .github { --motion: rotate(-12deg); }
+    .email svg { overflow: visible; }
+    .flap { transform-origin: 12px 5px; }
+
     @media (hover: hover) {
       .contact a:hover { color: var(--paper); background: var(--accent); }
     }
@@ -161,8 +174,22 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .theme-track { transition: background-color .2s ease; }
-      .theme-thumb { transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+      :root, .intro, .location, .contact, .contact a, .theme-track {
+        transition: color .35s ease, background-color .35s ease, border-color .35s ease;
+      }
+
+      .theme-thumb { transition: transform .22s cubic-bezier(.2, .8, .2, 1), color .35s ease; }
+      .theme-thumb .sun, .theme-thumb .moon { transition: opacity .25s ease; }
+
+      .contact svg, .flap { transition: transform .24s ease-out; }
+      .contact a:is(:focus-visible, :active) svg { transform: var(--motion); }
+      .email:is(:focus-visible, :active) .flap { transform: scaleY(-.8); }
+
+      @media (hover: hover) {
+        .contact a:hover svg { transform: var(--motion); }
+        .email:hover .flap { transform: scaleY(-.8); }
+      }
+
       main, .theme-toggle { animation: fade-in .45s ease-out; }
     }
   </style>
@@ -181,21 +208,21 @@
   </button>
   <main>
     <h1>Hi, I’m David.</h1>
-    <p class="location">Lincolnshire, UK</p>
+    <p class="location">Lincolnshire, UK <time id="local-time"></time></p>
     <p class="intro">Investor. Part-time software developer. Full-time ACCA-qualified Finance Director leading Finance, IT and Procurement.</p>
     <nav class="contact" aria-label="Contact David">
-      <a href="mailto:david@syncmail.co.uk" aria-label="Email David" title="Email David">
+      <a class="email" href="mailto:david@syncmail.co.uk" aria-label="Email David" title="Email David">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
           <rect x="1.5" y="4" width="21" height="16" rx="2"/>
-          <path d="m2 5 10 8 10-8"/>
+          <path class="flap" vector-effect="non-scaling-stroke" d="m2 5 10 8 10-8"/>
         </svg>
       </a>
-      <a href="https://www.linkedin.com/in/david-p-b1067163/" aria-label="David on LinkedIn" title="LinkedIn">
+      <a class="linkedin" href="https://www.linkedin.com/in/david-p-b1067163/" aria-label="David on LinkedIn" title="LinkedIn">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M2 0h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2ZM5.34 3a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 1 0 0-4.12ZM3.56 8.72h3.56v11.45H3.56ZM9.34 8.72h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56V14.6c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.34Z"/>
         </svg>
       </a>
-      <a href="https://github.com/dtpazz" aria-label="David on GitHub" title="GitHub">
+      <a class="github" href="https://github.com/dtpazz" aria-label="David on GitHub" title="GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
         </svg>
@@ -230,6 +257,31 @@
         updateButton();
       }
     });
+  </script>
+  <script>
+    const clock = document.getElementById('local-time');
+    const ukTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'short'
+    });
+    let clockTimer;
+
+    function refreshClock() {
+      clearTimeout(clockTimer);
+      if (document.hidden) return;
+
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = ukTime.format(now);
+      clockTimer = setTimeout(refreshClock, 60000 - now.getTime() % 60000);
+    }
+
+    refreshClock();
+    document.addEventListener('visibilitychange', refreshClock);
+    window.addEventListener('pageshow', refreshClock);
   </script>
 </body>
 </html>
