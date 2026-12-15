@@ -7,8 +7,26 @@
   <meta name="theme-color" content="#f5f9ff">
   <link rel="canonical" href="https://www.syncmail.co.uk/">
   <title>Introduction to David</title>
+  <script>
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    let preference;
+    try {
+      preference = localStorage.getItem('theme');
+    } catch {
+      // Storage can be unavailable in privacy modes.
+    }
+
+    function applyTheme() {
+      const dark = preference ? preference === 'dark' : systemTheme.matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0d1726' : '#f5f9ff';
+    }
+
+    applyTheme();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --paper: #f5f9ff;
       --ink: #162a43;
       --muted: #405671;
@@ -19,6 +37,15 @@
       background: var(--paper);
     }
 
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #0d1726;
+      --ink: #e6effa;
+      --muted: #adc1d9;
+      --accent: #83b8f0;
+      --line: #304763;
+    }
+
     * { box-sizing: border-box; }
     body { margin: 0; }
 
@@ -26,7 +53,7 @@
       width: min(100% - 2.5rem, 62rem);
       min-height: 100svh;
       margin-inline: auto;
-      padding-block: clamp(2.5rem, 10vh, 7rem);
+      padding-block: clamp(5rem, 10vh, 7rem);
       display: grid;
       align-content: center;
     }
@@ -62,29 +89,70 @@
       border-top: 1px solid var(--line);
     }
 
-    .contact a {
+    .theme-toggle {
+      position: absolute;
+      top: 1.25rem;
+      right: max(1.25rem, 50% - 31rem);
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .theme-toggle .sun,
+    [data-theme="dark"] .theme-toggle .moon { display: none; }
+    [data-theme="dark"] .theme-toggle .sun { display: block; }
+
+    .theme-toggle:not([hidden]), .contact a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 3rem;
       height: 3rem;
-      border: 1px solid var(--accent);
-      border-radius: .35rem;
       color: var(--accent);
     }
 
-    .contact .primary { color: var(--accent); background: #dcecff; }
-    .contact a:hover { color: var(--paper); background: var(--accent); }
-    .contact a:focus-visible { outline: 3px solid #2468b0; outline-offset: 4px; }
+    .contact a {
+      border: 1px solid var(--accent);
+      border-radius: .35rem;
+    }
+
+    @media (hover: hover) {
+      .theme-toggle:hover, .contact a:hover { color: var(--paper); background: var(--accent); }
+    }
+
+    .theme-toggle:focus-visible, .contact a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      main, .theme-toggle { animation: fade-in .45s ease-out; }
+    }
   </style>
 </head>
 <body>
+  <button class="theme-toggle" type="button" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="moon" d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
+      <g class="sun">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+      </g>
+    </svg>
+  </button>
   <main>
     <h1>Hi, I’m David.</h1>
     <p class="location">Lincolnshire, UK</p>
     <p class="intro">Investor. Part-time software developer. Full-time ACCA-qualified Finance Director leading Finance, IT and Procurement.</p>
     <nav class="contact" aria-label="Contact David">
-      <a class="primary" href="mailto:david@syncmail.co.uk" aria-label="Email David" title="Email David">
+      <a href="mailto:david@syncmail.co.uk" aria-label="Email David" title="Email David">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
           <rect x="1.5" y="4" width="21" height="16" rx="2"/>
           <path d="m2 5 10 8 10-8"/>
@@ -102,5 +170,34 @@
       </a>
     </nav>
   </main>
+  <script>
+    const toggle = document.querySelector('.theme-toggle');
+
+    function updateButton() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      toggle.setAttribute('aria-label', toggle.title);
+    }
+
+    updateButton();
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      updateButton();
+      try {
+        localStorage.setItem('theme', preference);
+      } catch {
+        // Keep the choice for this visit.
+      }
+    });
+
+    systemTheme.addEventListener('change', () => {
+      if (!preference) {
+        applyTheme();
+        updateButton();
+      }
+    });
+  </script>
 </body>
 </html>
